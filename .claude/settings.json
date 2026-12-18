@@ -23,9 +23,6 @@
       "Bash(git show:*)",
       "Bash(git branch:*)"
     ],
-    "deny": [
-      "Read(./.env)",
-      "Bash(make fresh:*)"
-    ]
+    "deny": ["Read(./.env)", "Bash(make fresh:*)"]
   }
 }
