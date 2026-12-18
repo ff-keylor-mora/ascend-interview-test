@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ListController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Support\PantryList;
 use Illuminate\Support\Facades\Route;
 
@@ -32,5 +33,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('lists/{list}/items', [ListController::class, 'store'])->name('lists.items.store');
         Route::patch('list-items/{item}', [ListController::class, 'update'])->name('list-items.update');
         Route::delete('list-items/{item}', [ListController::class, 'destroy'])->name('list-items.destroy');
+
+        Route::get('schedule', [ScheduleController::class, 'index'])->name('schedule');
+        Route::put('schedule/weekly', [ScheduleController::class, 'updateWeekly'])->name('schedule.weekly.update');
+        Route::post('schedule/overrides', [ScheduleController::class, 'storeOverride'])->name('schedule.overrides.store');
+        Route::delete('schedule/overrides/{override}', [ScheduleController::class, 'destroyOverride'])->name('schedule.overrides.destroy');
     });
 });
