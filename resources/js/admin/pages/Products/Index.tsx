@@ -1,6 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Plus, Search } from 'lucide-react';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { ListBadge } from '../../components/lists/ListBadge';
+import type { ListKey } from '../../components/lists/types';
 import { ImportDialog } from '../../components/products/ImportDialog';
 import { ProductRow, type ProductRowData } from '../../components/products/ProductRow';
 import { Button } from '../../components/ui/button';
@@ -9,7 +11,7 @@ import { Input } from '../../components/ui/input';
 import AdminLayout from '../../layouts/AdminLayout';
 import { matchesSearch } from '../../lib/search';
 
-type Props = { products: ProductRowData[] };
+type Props = { products: (ProductRowData & { list: ListKey | null })[] };
 
 export default function ProductsIndex({ products }: Props) {
     const form = useForm({ name: '' });
@@ -94,7 +96,11 @@ export default function ProductsIndex({ products }: Props) {
                 ) : (
                     <ul className="divide-y divide-line">
                         {visible.map((product) => (
-                            <ProductRow key={product.id} product={product} />
+                            <ProductRow
+                                key={product.id}
+                                product={product}
+                                badge={product.list ? <ListBadge list={product.list} /> : undefined}
+                            />
                         ))}
                     </ul>
                 )}

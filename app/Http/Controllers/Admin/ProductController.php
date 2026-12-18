@@ -19,8 +19,13 @@ class ProductController extends Controller
         return Inertia::render('Products/Index', [
             'products' => Product::query()
                 ->alphabetical()
+                ->with('listItem:id,product_id,list,is_active')
                 ->get(['id', 'name'])
-                ->map(fn (Product $p) => ['id' => $p->id, 'name' => $p->name]),
+                ->map(fn (Product $p) => [
+                    'id' => $p->id,
+                    'name' => $p->name,
+                    'list' => $p->listItem?->list->value,
+                ]),
         ]);
     }
 
@@ -44,9 +49,13 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
-        $product->delete();
+        $list = $product->listItem?->list;
 
-        Toast::success("Deleted “{$product->name}”.");
+        $product->delete(); // list_items row goes with it (FK cascade)
+
+        Toast::success($list === null
+            ? "Deleted “{$product->name}”."
+            : "Deleted “{$product->name}” and removed it from {$list->label()}.");
 
         return back();
     }

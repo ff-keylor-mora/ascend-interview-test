@@ -9,11 +9,13 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
  * @property string $name
  * @property string $normalized_name
+ * @property-read ListItem|null $listItem
  */
 class Product extends Model
 {
@@ -38,6 +40,16 @@ class Product extends Model
     public function scopeAlphabetical(Builder $query): Builder
     {
         return $query->orderBy('normalized_name');
+    }
+
+    /**
+     * The list this product is on, if any (a product is on at most one list).
+     *
+     * @return HasOne<ListItem, $this>
+     */
+    public function listItem(): HasOne
+    {
+        return $this->hasOne(ListItem::class);
     }
 
     public static function findByName(string $name): ?self

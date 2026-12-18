@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ListController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
+use App\Support\PantryList;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'public.index')->name('public');
@@ -23,5 +25,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('products/import/preview', [ProductImportController::class, 'preview'])->name('products.import.preview');
         Route::post('products/import', [ProductImportController::class, 'store'])->name('products.import.store');
         Route::resource('products', ProductController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // The two lists share one controller and one page.
+        Route::get('needs', [ListController::class, 'show'])->defaults('list', PantryList::Need->value)->name('needs');
+        Route::get('dont-need', [ListController::class, 'show'])->defaults('list', PantryList::DontNeed->value)->name('dont-need');
+        Route::post('lists/{list}/items', [ListController::class, 'store'])->name('lists.items.store');
+        Route::patch('list-items/{item}', [ListController::class, 'update'])->name('list-items.update');
+        Route::delete('list-items/{item}', [ListController::class, 'destroy'])->name('list-items.destroy');
     });
 });
