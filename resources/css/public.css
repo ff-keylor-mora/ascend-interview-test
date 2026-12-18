@@ -1,0 +1,32 @@
+/*
+ * Public page styles. Only scans the public Blade views and public.ts so the
+ * CSS bundle stays tiny (budget: 15 KB gzip — see scripts/check-bundle-size.mjs).
+ */
+@import 'tailwindcss' source(none);
+@import './theme.css';
+
+@source '../views/public';
+@source '../js/public.ts';
+
+@layer base {
+    html {
+        /* 18px base: easier to read for older visitors. Respects user zoom. */
+        font-size: 112.5%;
+        -webkit-text-size-adjust: 100%;
+    }
+    body {
+        @apply bg-surface text-ink antialiased;
+        min-width: 300px;
+    }
+    :focus-visible {
+        @apply outline-3 outline-offset-2 outline-brand-700;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}

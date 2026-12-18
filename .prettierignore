@@ -1,0 +1,14 @@
+vendor
+node_modules
+public
+storage
+bootstrap/cache
+bootstrap/ssr
+database
+playwright-report
+test-results
+.lighthouseci
+composer.lock
+package-lock.json
+*.php
+*.md

@@ -1,0 +1,17 @@
+@import 'tailwindcss' source(none);
+@import './theme.css';
+
+@source '../js/admin';
+@source '../views/admin.blade.php';
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+    body {
+        @apply bg-surface text-ink antialiased;
+    }
+    :focus-visible {
+        @apply outline-3 outline-offset-2 outline-brand-600;
+    }
+}

@@ -1,0 +1,42 @@
+name: pantry
+
+x-app: &app
+  build:
+    context: .
+    target: dev
+  image: pantry-dev:latest
+  # Run as the host user so files created in the container (vendor, migrations…)
+  # belong to you. The Makefile exports HOST_UID/HOST_GID.
+  user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
+  working_dir: /app
+  volumes:
+    - .:/app
+
+services:
+  app:
+    <<: *app
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    environment:
+      PHP_CLI_SERVER_WORKERS: 4
+    ports:
+      - '${APP_PORT:-8000}:8000'
+
+  vite:
+    <<: *app
+    command: npm run dev
+    ports:
+      - '${VITE_PORT:-5173}:5173'
+    profiles: [dev]
+
+  # Playwright with browsers preinstalled. Version must match @playwright/test.
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      E2E_BASE_URL: http://app:8000
+      CI: ${CI:-}
+    depends_on: [app]
+    profiles: [e2e]
+    ipc: host
