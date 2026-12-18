@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
+use Illuminate\Testing\TestResponse;
+use Inertia\Support\SessionKey;
 use Tests\TestCase;
 
 /*
@@ -33,4 +36,17 @@ function actingAsAdmin(): TestCase
     $test = test();
 
     return $test->withSession([EnsureAdmin::SESSION_KEY => true]);
+}
+
+/**
+ * Read Inertia flash data (Inertia::flash) from a test response.
+ */
+function inertiaFlash(TestResponse $response, string $key): mixed
+{
+    $response->assertSessionHasNoErrors();
+
+    /** @var array<string, mixed> $flash */
+    $flash = session()->get(SessionKey::FLASH_DATA, []);
+
+    return Arr::get($flash, $key);
 }
