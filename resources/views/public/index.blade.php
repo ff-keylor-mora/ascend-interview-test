@@ -20,7 +20,6 @@
     {{-- Stays at the top while scrolling (only this compact bar, so small screens keep their space). --}}
     <nav aria-label="On this page" class="jumpbar">
         <div class="wrap">
-            <a href="#status">Open?</a>
             <a href="#need">We need</a>
             <a href="#dont-need">We don’t need</a>
             <a href="#hours">Hours</a>

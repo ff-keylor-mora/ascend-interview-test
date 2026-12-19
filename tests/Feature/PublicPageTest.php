@@ -53,7 +53,7 @@ describe('public page', function (): void {
     });
 
     it('has a section link bar with an entry for each section', function (): void {
-        $this->get('/')->assertSeeInOrder(['href="#status"', 'href="#need"', 'href="#dont-need"', 'href="#hours"'], false);
+        $this->get('/')->assertDontSee('href="#status"', false)->assertSeeInOrder(['href="#need"', 'href="#dont-need"', 'href="#hours"'], false);
     });
 
     it('hides unchecked items', function (): void {
