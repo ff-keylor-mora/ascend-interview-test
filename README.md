@@ -29,6 +29,8 @@ make up        # starts the app (and Vite hot reload)
 
 **Demo login** (from `.env.example`): `coordinator@pantry.local` / `pantry-demo-2026`
 
+`make setup` loads demo content (products, both lists, a weekly schedule, one special date and an announcement) so every screen has something to show. The first `make e2e` downloads the Playwright image (~2 GB).
+
 ### Change the admin password
 
 ```sh
@@ -46,7 +48,9 @@ Run `make help` for the full list.
 | `make test` | Pest (PHP) + Vitest (React) tests |
 | `make lint` | Pint, Larastan, ESLint, Prettier, TypeScript — same checks as CI |
 | `make fix` | Auto-format PHP and TS |
-| `make e2e` | Playwright end-to-end tests (mobile 320px + desktop) |
+| `make e2e` | Playwright end-to-end tests (mobile 320px + desktop) on an **isolated** app at http://localhost:8001 with its own database (`database/e2e.sqlite`) — your dev data is never touched. Report: `playwright-report/index.html` |
+| `make lighthouse` | Lighthouse CI (mobile) on the e2e app; fails below 95 Performance / Accessibility or above 100 KB |
+| `make size` | Public page bundle budget (JS ≤ 10 KB, CSS ≤ 15 KB gzip) |
 | `make fresh` | Reset the database with demo data (**deletes data**) |
 | `make backup` | Copy the SQLite DB to `database/backups/` |
 | `make preview` | Serve built assets without Vite — use this to open the site from a phone on your Wi-Fi at `http://<your-LAN-IP>:8000` |
@@ -54,7 +58,11 @@ Run `make help` for the full list.
 
 ## Tech stack
 
-Laravel 13 (PHP 8.4) · SQLite · Inertia v3 + React 19 + TypeScript + Tailwind v4 (admin) · Blade + a ~2 KB script (public page) · Pest · Vitest · Playwright · Docker.
+Laravel 13 (PHP 8.4) · SQLite · Inertia v3 + React 19 + TypeScript + Tailwind v4 (admin) · Blade + plain CSS + a < 1 KB script (public page) · Pest · Vitest · Playwright · Lighthouse CI · Docker.
+
+### How "real time" works
+
+The public page is rendered on the server and is complete without JavaScript. A tiny script asks `/api/public/snapshot` every 30 seconds (only while the tab is visible). The server answers **304 Not Modified** unless something changed — an edit in the admin, or the pantry opening/closing — and then returns the changed sections as ready-made HTML. No WebSockets or extra servers needed.
 
 See [CLAUDE.md](CLAUDE.md) for architecture, data rules and conventions, and [`.claude/rules/`](.claude/rules) for area-specific rules. Claude Code reads these automatically; humans should too.
 

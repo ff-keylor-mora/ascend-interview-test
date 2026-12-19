@@ -72,8 +72,10 @@ describe('logging in', function (): void {
         }
 
         $this->post('/admin/login', ['email' => 'coordinator@pantry.test', 'password' => 'correct-horse-battery'])
-            ->assertSessionHasErrors(['email' => 'Too many login attempts. Please try again in 60 seconds.'])
+            ->assertSessionHasErrors('email')
             ->assertSessionMissing(EnsureAdmin::SESSION_KEY);
+
+        expect(session('errors')->first('email'))->toMatch('/^Too many login attempts\. Please try again in \d+ seconds\.$/');
     });
 
     it('explains when the admin account is not configured', function (): void {

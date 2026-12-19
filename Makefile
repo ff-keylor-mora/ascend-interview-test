@@ -8,7 +8,7 @@ export HOST_GID := $(shell id -g)
 RUN := $(COMPOSE) run --rm --no-deps app
 
 .DEFAULT_GOAL := help
-.PHONY: help build setup up preview down restart logs shell artisan test test-php test-js lint fix e2e fresh backup hash-password
+.PHONY: help build setup up preview down restart logs shell artisan test test-php test-js lint fix e2e lighthouse size fresh backup hash-password
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -70,10 +70,17 @@ fix: ## Auto-fix formatting (Pint, ESLint, Prettier)
 	$(RUN) npm run lint:fix
 	$(RUN) npm run format
 
-e2e: ## Run Playwright end-to-end tests against a freshly seeded app
-	$(RUN) sh -c 'rm -f public/hot && npm run build'
-	$(COMPOSE) up -d app
+e2e: ## Run Playwright (320px + desktop) against an isolated, freshly seeded app on :8001
+	$(RUN) npm run build
+	$(COMPOSE) --profile e2e up -d --force-recreate --wait app-e2e
 	$(COMPOSE) --profile e2e run --rm e2e sh -c 'npx playwright test $(args)'
+
+lighthouse: ## Lighthouse CI (mobile) on the e2e app: Performance & Accessibility >= 95
+	$(COMPOSE) --profile e2e up -d --wait app-e2e
+	$(COMPOSE) --profile e2e run --rm e2e sh -c 'CHROME_PATH=$$(ls -d /ms-playwright/chromium-*/chrome-linux*/chrome | head -1) npx --yes @lhci/cli@0.15 autorun'
+
+size: ## Check the public page bundle-size budget
+	$(RUN) sh -c 'npm run build && npm run check:size'
 
 fresh: ## Reset the database and load seed data (deletes all data!)
 	$(RUN) php artisan migrate:fresh --seed --force

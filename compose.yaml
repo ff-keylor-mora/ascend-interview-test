@@ -28,15 +28,51 @@ services:
       - '${VITE_PORT:-5173}:5173'
     profiles: [dev]
 
+  # Isolated app for end-to-end tests: its own SQLite file, reset + seeded on start.
+  # Never touches database/database.sqlite (your dev data).
+  # Uses `php -S` instead of `artisan serve`: artisan serve drops env vars that also
+  # exist in .env, which would silently bring back the dev cache/admin settings.
+  app-e2e:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - >-
+        [ "$$DB_DATABASE" = /app/database/e2e.sqlite ] || { echo "refusing: not the e2e database"; exit 1; } &&
+        touch "$$DB_DATABASE" &&
+        php artisan migrate:fresh --seed --force &&
+        cd public && exec php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+    environment:
+      DB_DATABASE: /app/database/e2e.sqlite
+      CACHE_STORE: array
+      PANTRY_POLL_SECONDS: 2
+      PANTRY_IGNORE_VITE_HOT: 'true'
+      PHP_CLI_SERVER_WORKERS: 4
+      # Fixed demo login, independent of your .env (password: pantry-demo-2026).
+      ADMIN_EMAIL: coordinator@pantry.local
+      ADMIN_PASSWORD_HASH: '$$2y$$12$$Xk52nP7uamencXginUn5rO9yVvdRAGEG8OJJ/cqLBEXp3KuZP00Pa'
+    ports:
+      - '${E2E_PORT:-8001}:8000'
+    healthcheck:
+      test: ['CMD', 'php', '-r', "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    profiles: [e2e]
+
   # Playwright with browsers preinstalled. Version must match @playwright/test.
   e2e:
     image: mcr.microsoft.com/playwright:v1.66.1-noble
+    user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
     working_dir: /app
     volumes:
       - .:/app
     environment:
-      E2E_BASE_URL: http://app:8000
+      HOME: /tmp
+      E2E_BASE_URL: http://app-e2e:8000
       CI: ${CI:-}
-    depends_on: [app]
+    depends_on:
+      app-e2e:
+        condition: service_healthy
     profiles: [e2e]
     ipc: host

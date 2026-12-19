@@ -20,8 +20,12 @@ export default function ListShow({ list, items, products }: Props) {
         router.post(`/admin/lists/${list.key}/items`, data, options);
     }
 
-    function toggle(item: ListItemData, isActive: boolean) {
-        router.patch(`/admin/list-items/${item.id}`, { is_active: isActive }, { preserveScroll: true });
+    function toggle(item: ListItemData, isActive: boolean, revert: () => void) {
+        router.patch(
+            `/admin/list-items/${item.id}`,
+            { is_active: isActive },
+            { preserveScroll: true, onError: revert, onCancel: revert },
+        );
     }
 
     function remove(item: ListItemData) {

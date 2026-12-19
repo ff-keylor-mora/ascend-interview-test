@@ -43,9 +43,12 @@ final class PublicSnapshot
         $today = $status->moment->startOfDay();
         $version = Setting::contentVersion();
 
+        // The database path is part of the key so two databases (dev / e2e) never share entries.
+        $db = substr(sha1((string) config('database.connections.'.config('database.default').'.database')), 0, 8);
+
         /** @var array<string, mixed> $content */
         $content = Cache::remember(
-            "public-snapshot:v{$version}:{$today->toDateString()}:{$today->getTimezone()->getName()}",
+            "public-snapshot:{$db}:v{$version}:{$today->toDateString()}:{$today->getTimezone()->getName()}",
             now()->addMinutes(10),
             fn () => $this->content($today),
         );

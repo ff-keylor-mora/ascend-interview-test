@@ -9,8 +9,8 @@
 
 type Snapshot = { etag: string; sections: Record<string, string> };
 
-const POLL_MS = 30_000;
 const root = document.documentElement;
+const POLL_MS = Math.max(2, Number(root.getAttribute('data-poll-seconds')) || 30) * 1000;
 const url = root.getAttribute('data-snapshot-url');
 let etag = root.getAttribute('data-etag') ?? '';
 let busy = false;

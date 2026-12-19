@@ -8,7 +8,7 @@ type Props = {
     items: ListItemData[];
     products: PickerProduct[];
     onAdd: (choice: PickChoice) => void;
-    onToggle: (item: ListItemData, isActive: boolean) => void;
+    onToggle: (item: ListItemData, isActive: boolean, revert: () => void) => void;
     onRemove: (item: ListItemData) => void;
     processing?: boolean;
     error?: string;
@@ -46,7 +46,12 @@ export function ListManager({ listKey, items, products, onAdd, onToggle, onRemov
                 ) : (
                     <ul className="divide-y divide-line" aria-label="Products on this list">
                         {items.map((item) => (
-                            <ListItemRow key={item.id} item={item} onToggle={onToggle} onRemove={onRemove} />
+                            <ListItemRow
+                                key={`${item.id}-${item.isActive}`}
+                                item={item}
+                                onToggle={onToggle}
+                                onRemove={onRemove}
+                            />
                         ))}
                     </ul>
                 )}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-etag="{{ $etag }}" data-snapshot-url="{{ route('api.public.snapshot') }}">
+<html lang="en" data-etag="{{ $etag }}" data-snapshot-url="{{ route('api.public.snapshot') }}" data-poll-seconds="{{ config('pantry.poll_seconds') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

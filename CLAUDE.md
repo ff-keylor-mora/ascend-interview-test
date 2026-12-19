@@ -27,8 +27,10 @@ make test           # Pest + Vitest
 make test-php args="--filter=ListItem"   # pass extra args
 make lint           # Pint, Larastan, ESLint, Prettier, tsc (same as CI)
 make fix            # auto-format everything
-make e2e            # Playwright against a built app
-make fresh          # reset DB + seed (destroys data)
+make e2e            # Playwright (320px + desktop) on an isolated app :8001 with its own DB
+make lighthouse     # Lighthouse CI mobile budgets on the e2e app
+make size           # public JS/CSS gzip budget
+make fresh          # reset DEV DB + seed (destroys data; ask the user first)
 make artisan cmd="make:migration add_x"  # any artisan command
 make shell          # bash inside the container
 ```
