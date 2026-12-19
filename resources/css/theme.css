@@ -1,5 +1,6 @@
 /*
- * Design tokens shared by the admin and the public page.
+ * Design tokens for the admin (Tailwind). The public page mirrors these as CSS
+ * variables in public.css, which is plain CSS for old-browser support.
  * Colors are checked for WCAG AA contrast on white (≥ 4.5:1 for text).
  */
 @theme {

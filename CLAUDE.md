@@ -10,7 +10,7 @@ v1 is a **local-only prototype**. Public hosting, extra languages, product categ
 |---|---|
 | Backend | PHP 8.4, Laravel 13, SQLite (`database/database.sqlite`) |
 | Admin UI | Inertia v3 + React 19 + TypeScript (strict) + Tailwind v4 — `resources/js/admin/` |
-| Public page | Server-rendered Blade + one tiny framework-free script — `resources/views/public/`, `resources/js/public.ts` |
+| Public page | Server-rendered Blade + plain CSS + one tiny framework-free script — `resources/views/public/`, `resources/css/public.css`, `resources/js/public.ts` |
 | Tests | Pest (PHP), Vitest + Testing Library (admin React), Playwright (e2e) |
 | Quality | Pint, Larastan (level 6), ESLint, Prettier, `tsc` |
 | Runtime | Docker (`compose.yaml`), driven by the `Makefile` |

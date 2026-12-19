@@ -20,6 +20,13 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    build: {
+        // Old phones: transpile JS down and keep CSS syntax conservative.
+        target: ['es2017', 'safari12', 'chrome64'],
+        cssTarget: ['safari12', 'chrome64'],
+        // The admin bundle (React + Inertia) is ~160 KB gzip; that's fine for staff.
+        chunkSizeWarningLimit: 700,
+    },
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),

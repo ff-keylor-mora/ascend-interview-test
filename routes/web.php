@@ -9,10 +9,11 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\PublicController;
 use App\Support\PantryList;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'public.index')->name('public');
+Route::get('/', [PublicController::class, 'show'])->name('public');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware('admin.guest')->group(function (): void {
