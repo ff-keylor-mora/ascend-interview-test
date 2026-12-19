@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -52,6 +53,7 @@ class ProductController extends Controller
         $list = $product->listItem?->list;
 
         $product->delete(); // list_items row goes with it (FK cascade)
+        Setting::bumpContentVersion();
 
         Toast::success($list === null
             ? "Deleted “{$product->name}”."

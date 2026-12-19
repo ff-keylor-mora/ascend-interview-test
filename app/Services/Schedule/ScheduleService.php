@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Schedule;
 
 use App\Models\ScheduleOverride;
+use App\Models\Setting;
 use App\Models\WeeklyShift;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,8 @@ final class ScheduleService
                     'note' => $this->cleanNote($shift['note'] ?? null),
                 ]);
             }
+
+            Setting::bumpContentVersion(); // bulk delete above fires no model events
         });
     }
 
@@ -57,6 +60,8 @@ final class ScheduleService
                     $override->shifts()->create(['opens_at' => $shift['opens_at'], 'closes_at' => $shift['closes_at']]);
                 }
             }
+
+            Setting::bumpContentVersion();
 
             return $override;
         });

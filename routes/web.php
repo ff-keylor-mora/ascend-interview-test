@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImportController;
 use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Support\PantryList;
 use Illuminate\Support\Facades\Route;
 
@@ -38,5 +39,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::put('schedule/weekly', [ScheduleController::class, 'updateWeekly'])->name('schedule.weekly.update');
         Route::post('schedule/overrides', [ScheduleController::class, 'storeOverride'])->name('schedule.overrides.store');
         Route::delete('schedule/overrides/{override}', [ScheduleController::class, 'destroyOverride'])->name('schedule.overrides.destroy');
+
+        Route::get('settings', [SettingsController::class, 'edit'])->name('settings');
+        Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
     });
 });
