@@ -4,7 +4,8 @@
  * The page is complete without JavaScript. This script only:
  *  1. polls /api/public/snapshot every 30 s while the tab is visible (304 when nothing changed),
  *  2. swaps in the server-rendered HTML of any section that changed,
- *  3. turns "Lists updated Dec 22 at 10:04 AM" into "Lists updated 5 minutes ago".
+ *  3. turns "Lists updated Dec 22 at 10:04 AM" into "Lists updated 5 minutes ago",
+ *  4. highlights the section you are reading in the sticky link bar.
  */
 
 type Snapshot = { etag: string; sections: Record<string, string> };
@@ -65,7 +66,44 @@ async function refresh(): Promise<void> {
     }
 }
 
+/** Mark the jump link of the section currently on screen (skipped on browsers without IntersectionObserver). */
+function trackCurrentSection(): void {
+    if (!('IntersectionObserver' in window)) return;
+    const links = document.querySelectorAll<HTMLAnchorElement>('.jumpbar a[href^="#"]');
+    const visible: Record<string, boolean> = {};
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (let i = 0; i < entries.length; i++) {
+                visible[entries[i]!.target.id] = entries[i]!.isIntersecting;
+            }
+            let current = '';
+            for (let i = 0; i < links.length; i++) {
+                const id = links[i]!.hash.slice(1);
+                if (!current && visible[id]) current = id;
+            }
+            for (let i = 0; i < links.length; i++) {
+                const link = links[i]!;
+                if (link.hash.slice(1) === current) {
+                    link.setAttribute('aria-current', 'true');
+                    if (link.parentElement) {
+                        link.parentElement.scrollLeft = link.offsetLeft - 16;
+                    }
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            }
+        },
+        // A section counts as "current" when it crosses the upper part of the screen.
+        { rootMargin: '-64px 0px -55% 0px' },
+    );
+    for (let i = 0; i < links.length; i++) {
+        const target = document.getElementById(links[i]!.hash.slice(1));
+        if (target) observer.observe(target);
+    }
+}
+
 updateRelativeTimes();
+trackCurrentSection();
 window.setInterval(() => void refresh(), POLL_MS);
 window.setInterval(updateRelativeTimes, 60_000);
 document.addEventListener('visibilitychange', () => {

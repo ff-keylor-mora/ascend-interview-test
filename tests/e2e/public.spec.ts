@@ -21,10 +21,29 @@ test.describe('public page', () => {
         await expectNoHorizontalScroll(page);
     });
 
-    test('jump links take you to each section', async ({ page }) => {
+    test('the section links stay on screen while scrolling and mark the current section', async ({ page }) => {
         await page.goto('/');
-        await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Hours' }).click();
+        const bar = page.getByRole('navigation', { name: 'On this page' });
+
+        await bar.getByRole('link', { name: 'Hours' }).click();
         await expect(page).toHaveURL(/#hours$/);
+        await expect(bar).toBeInViewport();
+        await expect(bar.getByRole('link', { name: 'Hours' })).toHaveAttribute('aria-current', 'true');
+
+        // The section title is not hidden behind the sticky bar.
+        const barBox = await bar.boundingBox();
+        const titleBox = await page.getByRole('heading', { name: 'Opening hours' }).boundingBox();
+        expect(titleBox!.y).toBeGreaterThanOrEqual(barBox!.y + barBox!.height);
+
+        await bar.getByRole('link', { name: 'We need' }).click();
+        await expect(bar).toBeInViewport();
+    });
+
+    test('leaves space between the header and the announcement', async ({ page }) => {
+        await page.goto('/');
+        const bar = await page.getByRole('navigation', { name: 'On this page' }).boundingBox();
+        const announcement = await page.getByText('Holiday food drive').boundingBox();
+        expect(announcement!.y - (bar!.y + bar!.height)).toBeGreaterThanOrEqual(16);
     });
 
     test('works with JavaScript turned off', async ({ browser }) => {

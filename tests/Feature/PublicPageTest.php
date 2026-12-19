@@ -42,6 +42,20 @@ describe('public page', function (): void {
             ->assertSeeInOrder(['Opening hours', 'Today', 'Bring your own bags', 'Tomorrow', 'Thursday', '10:00 AM – 1:00 PM']);
     });
 
+    it('shows when the lists were updated, between the lists and the hours', function (): void {
+        onList('Rice', 'need');
+
+        $this->get('/')->assertSeeInOrder(['What we don’t need', 'Lists updated', 'Opening hours']);
+    });
+
+    it('has no staff login link', function (): void {
+        $this->get('/')->assertDontSee('Staff login')->assertDontSee('/admin/login');
+    });
+
+    it('has a section link bar with an entry for each section', function (): void {
+        $this->get('/')->assertSeeInOrder(['href="#status"', 'href="#need"', 'href="#dont-need"', 'href="#hours"'], false);
+    });
+
     it('hides unchecked items', function (): void {
         onList('Rice', 'need');
         onList('Old cereal', 'need', active: false);

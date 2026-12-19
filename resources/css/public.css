@@ -122,7 +122,7 @@ a:focus {
 .masthead {
     background: var(--brand-700);
     color: #fff;
-    padding: 1rem 0 0.75rem;
+    padding: 1rem 0 0.25rem;
 }
 
 .masthead h1 {
@@ -131,16 +131,34 @@ a:focus {
     word-wrap: break-word;
 }
 
-.jump {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0.5rem -0.25rem 0;
+/* Section links: sticky bar so visitors can jump between lists at any time. */
+.jumpbar {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--brand-700);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
-.jump a {
-    display: inline-block;
-    margin: 0.25rem;
-    padding: 0.35rem 0.75rem;
+.jumpbar .wrap {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    padding-top: 0.4rem;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+}
+
+.jumpbar .wrap::-webkit-scrollbar {
+    display: none;
+}
+
+.jumpbar a {
+    flex: none;
+    margin-right: 0.4rem;
+    padding: 0.4rem 0.75rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.16);
     color: #fff;
@@ -148,20 +166,36 @@ a:focus {
     text-decoration: none;
 }
 
-.jump a:focus {
+.jumpbar a:last-child {
+    margin-right: 0;
+}
+
+.jumpbar a[aria-current='true'] {
+    background: #fff;
+    color: var(--brand-800);
+}
+
+.jumpbar a:focus {
     outline-color: #fff;
 }
 
-main {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+/* Keep section titles visible below the sticky bar after jumping. */
+.section,
+#status {
+    scroll-margin-top: 4rem;
+}
+
+/* `main.wrap`: must beat `.wrap { padding: 0 1rem }` or the top space disappears. */
+main.wrap {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
 }
 
 /* Announcement */
 .announcement {
     display: flex;
     align-items: flex-start;
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
     padding: 0.85rem 1rem;
     border: 2px solid var(--notice-300);
     border-radius: var(--radius);
@@ -417,15 +451,16 @@ main {
     padding: 0.6rem 0;
 }
 
-.footer {
-    padding-top: 0.5rem;
-    padding-bottom: 2rem;
+/* "Lists updated …" sits between the lists and the opening hours. */
+.updated {
+    margin-top: 0.75rem;
+    text-align: center;
     font-size: 0.9rem;
     color: var(--muted);
 }
 
-.footer p {
-    margin-top: 0.4rem;
+.updated:empty {
+    display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -440,9 +475,8 @@ main {
         color: var(--ink);
     }
 
-    .jump,
-    .skip,
-    .footer a {
+    .jumpbar,
+    .skip {
         display: none;
     }
 

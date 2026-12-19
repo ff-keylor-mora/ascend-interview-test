@@ -14,19 +14,24 @@
     <header class="masthead">
         <div class="wrap">
             <h1>{{ $info['name'] }}</h1>
-            <nav aria-label="On this page" class="jump">
-                <a href="#need">We need</a>
-                <a href="#dont-need">We don’t need</a>
-                <a href="#hours">Hours</a>
-                @if ($info['address'] || $info['phone'] || $info['mapUrl'])<a href="#info">Find us</a>@endif
-            </nav>
         </div>
     </header>
+
+    {{-- Stays at the top while scrolling (only this compact bar, so small screens keep their space). --}}
+    <nav aria-label="On this page" class="jumpbar">
+        <div class="wrap">
+            <a href="#status">Open?</a>
+            <a href="#need">We need</a>
+            <a href="#dont-need">We don’t need</a>
+            <a href="#hours">Hours</a>
+            @if ($info['address'] || $info['phone'] || $info['mapUrl'])<a href="#info">Find us</a>@endif
+        </div>
+    </nav>
 
     <main class="wrap">
         <div data-section="announcement">@include('public.partials.announcement')</div>
 
-        <section aria-label="Open or closed" data-section="status" aria-live="polite" aria-atomic="true">
+        <section id="status" aria-label="Open or closed" data-section="status" aria-live="polite" aria-atomic="true">
             @include('public.partials.status')
         </section>
 
@@ -34,14 +39,12 @@
 
         <section id="dont-need" class="section" data-section="dont-need">@include('public.partials.dont-need')</section>
 
+        <p class="updated" data-section="updated">@include('public.partials.updated')</p>
+
         <section id="hours" class="section" data-section="hours">@include('public.partials.hours')</section>
 
         <section id="info" class="section" data-section="info">@include('public.partials.info')</section>
     </main>
 
-    <footer class="footer wrap">
-        <p data-section="updated">@include('public.partials.updated')</p>
-        <p><a href="{{ route('admin.login') }}" class="muted">Staff login</a></p>
-    </footer>
 </body>
 </html>

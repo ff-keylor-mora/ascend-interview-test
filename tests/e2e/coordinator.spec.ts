@@ -20,7 +20,13 @@ test('the coordinator updates the lists and the public page follows without a re
     const search = page.getByRole('combobox', { name: 'Add a product' });
     await search.fill(product);
     await search.press('Enter');
-    await expect(page.getByText(`Created “${product}” and added it to What we need.`)).toBeVisible();
+    const toast = page.getByText(`Created “${product}” and added it to What we need.`);
+    await expect(toast).toBeVisible();
+    // Toasts sit in the bottom-right corner and go away by themselves.
+    const toastBox = await toast.boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(toastBox!.y).toBeGreaterThan(viewport.height / 2);
+    await expect(toast).toBeHidden({ timeout: 8_000 });
     await expect(page.getByRole('list', { name: 'Products on this list' })).toContainText(product);
 
     // Live update (poll interval is 2 s in the e2e app).
