@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # base: PHP runtime + extensions + Composer. Shared by every other stage.
 # ---------------------------------------------------------------------------
-FROM php:8.4-cli-bookworm AS base
+FROM php:8.6-cli-bookworm AS base
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip sqlite3 libicu-dev libzip-dev $PHPIZE_DEPS \
